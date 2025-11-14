@@ -9,10 +9,10 @@ using Google Gemini TTS.
 import argparse
 import os
 import sys
-from audio_utils import speak
+from audio_utils import speak, speak11
 
 
-def convert_text_to_audio(text_file, voice="Sadaltager", output_dir="."):
+def convert_text_to_audio(text_file, voice="Sadaltager", output_dir=".", tts_function="speak"):
     """
     Convert a text file to a single MP3 audio file.
 
@@ -20,6 +20,7 @@ def convert_text_to_audio(text_file, voice="Sadaltager", output_dir="."):
         text_file: Path to the text file to convert
         voice: Voice name to use for TTS (default: "Sadaltager")
         output_dir: Directory to save the output MP3 file (default: current directory)
+        tts_function: TTS function to use - "speak" (Google Gemini) or "speak11" (ElevenLabs) (default: "speak")
     """
     print(f"Reading {text_file}...")
 
@@ -40,11 +41,20 @@ def convert_text_to_audio(text_file, voice="Sadaltager", output_dir="."):
     base_name = os.path.splitext(os.path.basename(text_file))[0]
     output_file = os.path.join(output_dir, f"{base_name}")
 
-    print(f"Converting to audio using voice '{voice}'...")
+    # Select the TTS function
+    if tts_function == "speak":
+        tts_func = speak
+        print(f"Converting to audio using Google Gemini with voice '{voice}'...")
+    elif tts_function == "speak11":
+        tts_func = speak11
+        print(f"Converting to audio using ElevenLabs with voice '{voice}'...")
+    else:
+        print(f"Error: Invalid TTS function '{tts_function}'. Must be 'speak' or 'speak11'", file=sys.stderr)
+        sys.exit(1)
 
     try:
         # Convert text to speech
-        result = speak(voice, text, output_file)
+        result = tts_func(voice, text, output_file)
         print(f"Successfully created: {result}")
     except Exception as e:
         print(f"Error converting text to audio: {e}", file=sys.stderr)
@@ -71,6 +81,13 @@ def main():
         default=".",
         help="Directory to save the output MP3 file (default: current directory)"
     )
+    parser.add_argument(
+        "-f", "--function",
+        dest="tts_function",
+        default="speak",
+        choices=["speak", "speak11"],
+        help="TTS function to use: 'speak' (Google Gemini) or 'speak11' (ElevenLabs) (default: speak)"
+    )
 
     args = parser.parse_args()
 
@@ -80,7 +97,7 @@ def main():
         sys.exit(1)
 
     # Convert text file to audio
-    convert_text_to_audio(args.text_file, voice=args.voice, output_dir=args.output_dir)
+    convert_text_to_audio(args.text_file, voice=args.voice, output_dir=args.output_dir, tts_function=args.tts_function)
 
 
 if __name__ == "__main__":
