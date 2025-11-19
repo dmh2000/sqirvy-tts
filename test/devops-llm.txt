@@ -1,0 +1,2 @@
+imagine you are setting up some devops for a project, and you need a simple way 
+to make quries to llm providers for use in a command line program
